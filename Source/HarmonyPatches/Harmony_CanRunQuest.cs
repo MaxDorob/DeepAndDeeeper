@@ -15,9 +15,13 @@ namespace DeepAndDeeper
     {
         public static void Postfix(PlanetTile tile, QuestScriptDef __instance, ref bool __result)
         {
-            if (__result && Find.WorldObjects.ObjectsAt(tile).OfType<MapParent>().Where(mp => mp.HasMap).All(mp => CaveMapComponent.cachedComponents.ContainsKey(mp.Map)))
+            if (__result && tile.Valid)
             {
-                __result = __instance.GetModExtension<DefModExtension_CanRunInCave>()?.canRun ?? false;
+                var mapParentsWithMap = Find.WorldObjects.ObjectsAt(tile).OfType<MapParent>().Where(mp => mp.HasMap).ToList();
+                if (mapParentsWithMap.Any() && mapParentsWithMap.All(mp => CaveMapComponent.cachedComponents.ContainsKey(mp.Map)))
+                {
+                    __result = __instance.GetModExtension<DefModExtension_CanRunInCave>()?.canRun ?? false;
+                }
             }
         }
     }
